@@ -1,0 +1,1318 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-starbank",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "40e99656-4154-4910-b0fc-8bdbc202ac5b",
+      "name": "Webhook - Recebe Mensagem",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        -5584,
+        592
+      ],
+      "webhookId": "whatsapp-starbank"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "texto-vazio",
+              "leftValue": "={{ $json.body.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cf40ed33-9217-401f-9782-ab7c17cd603e",
+      "name": "Tem Texto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -5376,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "primeira-msg",
+              "leftValue": "={{ $json.body.isFirstMessage }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8174df83-8d8d-4136-8438-36193db1a63d",
+      "name": "É Primeira Mensagem?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -5152,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Olá! 💜\\n\\nMeu nome é *Stella* e sou assistente da *Starbank*, especializada em crédito consignado para servidores públicos.\\n\\nEstou aqui para te ajudar neste primeiro atendimento! ✨\\n\\n_Para começarmos, por favor, me informe seu *nome completo*:_\"\n}",
+        "options": {}
+      },
+      "id": "550d3549-7f0e-4fd7-abb1-eac44fcffa2d",
+      "name": "Saudação - Solicitar Nome",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4864,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "cmd-ajuda",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "ajuda",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "cmd-help",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "ajuda"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "cmd-voltar",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "voltar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "cmd-recomecar",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "recomeçar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "cmd-reiniciar",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "reiniciar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "voltar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "palavra-prefeitura",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "prefeitura",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "palavra-estado",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "estado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "palavra-municipio",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "município",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "palavra-municipio-alt",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "municipio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "palavra-governo",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "governo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "palavra-federal",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "federal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "palavra-estadual",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "estadual",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "palavra-municipal",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "municipal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "informou_vinculo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "resp-tenho-cartao",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "tenho",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "tem_cartao"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "resp-nao-tenho-cartao",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "não tenho",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "resp-nao-tenho-alt",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "nao tenho",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "nao_tem_cartao"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "resp-sim-servidor",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "sim",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "resp-sou-servidor",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "sou servidor",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "resp-sim-emoji",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "s",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "confirmou_servidor"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "resp-nao-servidor",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "não",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "resp-nao-sou",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "nao",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "resp-n",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "n",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "nao_servidor"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "etapa-nome",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "nome:",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  },
+                  {
+                    "id": "nome-direto",
+                    "leftValue": "={{ $json.body.text.split(' ').length }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "recebeu_nome"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "escolha-1",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "palavra-compra",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "compra",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "produto_compra_divida"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "escolha-2",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "palavra-emprestimo",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "empréstimo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "palavra-emprestimo-alt",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "emprestimo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "produto_novo_emprestimo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "escolha-3",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "palavra-beneficio",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "benefício",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "palavra-beneficio-alt",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "beneficio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "produto_cartao_beneficio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "escolha-4",
+                    "leftValue": "={{ $json.body.text.toLowerCase().trim() }}",
+                    "rightValue": "4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "palavra-consignado",
+                    "leftValue": "={{ $json.body.text.toLowerCase() }}",
+                    "rightValue": "consignado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "produto_cartao_consignado"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "70c7c77e-1b34-4314-b985-9bcab1394887",
+      "name": "Classificar Resposta",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        -4864,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Olá! Sou a *Stella*, assistente virtual dos analistas financeiros da *Starbank*. 💜\\n\\n🤖 Estou realizando este atendimento inicial por estarmos fora do horário comercial no momento.\\n\\n✨ Minha função é coletar suas informações para que um de nossos analistas especializados possa te atender com excelência assim que possível!\\n\\n📋 *Como funciona:*\\nVou fazer algumas perguntas rápidas sobre você e o produto de interesse. Com essas informações, nosso time conseguirá preparar a melhor proposta para seu caso!\\n\\n⏰ *Horário comercial:*\\nSegunda a Sexta: 9h às 18h\\nSábado: 9h às 14h\\n\\n_Digite qualquer coisa para continuarmos ou aguarde que logo um analista entrará em contato!_\"\n}",
+        "options": {}
+      },
+      "id": "8bacff7a-a531-4c8a-b8c5-b375a18176cf",
+      "name": "Resposta - Ajuda",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4640,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Prazer em conhecê-lo(a)! 😊\\n\\n_Agora preciso saber:_\\n\\n📌 Você é *servidor(a) público(a)*?\\n\\nPor favor, responda *SIM* ou *NÃO*.\"\n}",
+        "options": {}
+      },
+      "id": "f2614bf2-8acd-4872-92c1-c7177ffc7ef6",
+      "name": "Etapa 2 - Perguntar Servidor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4640,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Perfeito! ✅\\n\\n_Agora me informe:_\\n\\n🏛️ A qual *Prefeitura/Estado* você está vinculado(a)?\\n\\n_Exemplo: Prefeitura de São Paulo ou Estado de Minas Gerais_\"\n}",
+        "options": {}
+      },
+      "id": "645cf71a-a44a-46b3-9da9-27d4755a0c94",
+      "name": "Etapa 3 - Perguntar Vínculo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4640,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Entendo! 😊\\n\\nInfelizmente, a *Starbank* trabalha exclusivamente com *crédito consignado para servidores públicos*.\\n\\n💡 *Nossos produtos são:*\\n• Empréstimos com desconto em folha\\n• Cartões consignados\\n• Condições especiais para funcionalismo público\\n\\n_Caso conheça algum servidor público que possa se interessar, ficaremos felizes em atendê-lo!_\\n\\n📞 *Contato:*\\n🌐 www.starbank.com.br\\n📲 Instagram: @starbank.oficial\\n\\nObrigada pelo contato! 💜\"\n}",
+        "options": {}
+      },
+      "id": "b0018241-d37a-412e-b6ab-6ff803e7c289",
+      "name": "Não é Servidor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4640,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Ótimo! Você está no lugar certo! 🎯\\n\\n_Por favor, escolha o produto de seu interesse:_\\n\\n*1️⃣ Compra de Dívida*\\n_Quitação de cartões de crédito_\\n\\n*2️⃣ Novo Empréstimo*\\n_Crédito consignado em folha_\\n\\n*3️⃣ Cartão Benefício*\\n_Cartão com desconto automático_\\n\\n*4️⃣ Cartão Consignado*\\n_Limite pré-aprovado_\\n\\n📱 _Digite o *número* da opção desejada (1, 2, 3 ou 4)_\"\n}",
+        "options": {}
+      },
+      "id": "9e9d9779-db97-4303-a5fa-f0a5e153ddeb",
+      "name": "Etapa 4 - Menu Produtos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4640,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"📋 *Compra de Dívida - Esclarecimento importante:*\\n\\nA Starbank realiza *compra apenas de dívidas de cartões de crédito*.\\n\\n💳 Você recebe *faturas de cartão de crédito* descontadas em folha atualmente?\\n\\n_Por favor, responda *TENHO* ou *NÃO TENHO*_\"\n}",
+        "options": {}
+      },
+      "id": "5733a21f-79ec-4dd1-9531-2ece1f594a7b",
+      "name": "Produto - Compra Dívida (1)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4400,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Excelente escolha! 🎉\\n\\nO *Empréstimo Consignado* é uma das melhores opções do mercado, com taxas reduzidas e desconto automático em folha de pagamento!\\n\\n💰 *Vantagens:*\\n✅ Taxas de juros reduzidas\\n✅ Desconto direto na folha\\n✅ Sem consulta ao SPC/Serasa\\n✅ Aprovação rápida\\n\\n📄 Para análise da sua margem consignável e preparação da melhor proposta, *envie seu holerite mais recente* (pode ser foto ou PDF).\\n\\nNosso analista financeiro irá calcular tudo em horário comercial!\\n\\n_Aguardo o documento!_\"\n}",
+        "options": {}
+      },
+      "id": "fcb275b2-a104-48cb-8f78-fed8a771982e",
+      "name": "Produto - Novo Empréstimo (1)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4400,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Ótima escolha! O *Cartão Benefício* oferece praticidade e segurança! 💳✨\\n\\n💡 *Benefícios:*\\n✅ Desconto automático em folha\\n✅ Sem anuidade\\n✅ Aceito em todo Brasil\\n✅ Bandeira reconhecida nacionalmente\\n\\n📄 Para análise e aprovação, preciso que você envie seu *holerite mais recente* (pode ser foto ou PDF).\\n\\n_Aguardo o envio do documento!_\"\n}",
+        "options": {}
+      },
+      "id": "c5469625-f1e0-45ec-91d9-1015900c1ad7",
+      "name": "Produto - Cartão Benefício",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4400,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Perfeito! O *Cartão Consignado* é uma excelente opção! 💳🌟\\n\\n💡 *Vantagens:*\\n✅ Limite pré-aprovado\\n✅ Parcela fixa em folha\\n✅ Taxas especiais para servidores\\n✅ Crédito rotativo facilitado\\n\\n📄 Para darmos continuidade, preciso que envie seu *holerite mais recente* (pode ser foto ou PDF).\\n\\n_Aguardo o documento!_\"\n}",
+        "options": {}
+      },
+      "id": "9f00d916-9395-430b-998c-370badeac39a",
+      "name": "Produto - Cartão Consignado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4400,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Desculpe, não consegui identificar sua resposta. 😅\\n\\nPor favor, seja mais específico ou digite *AJUDA* para entender melhor como funciona nosso atendimento.\\n\\n_Estou aqui para te ajudar!_ 💜\"\n}",
+        "options": {}
+      },
+      "id": "1b84a052-9704-4582-ae46-a49c11d9a9ff",
+      "name": "Resposta Não Identificada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4400,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"success\", \"processed\": true }",
+        "options": {}
+      },
+      "id": "609baaa4-c695-4bf0-9b4a-105289a9950b",
+      "name": "Responder Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -4160,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEET_ID_AQUI",
+          "mode": "list",
+          "cachedResultName": "Leads Starbank"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data_Hora": "={{ $now.format('dd/MM/yyyy HH:mm:ss') }}",
+            "Nome_Cliente": "={{ $json.body.pushName }}",
+            "Telefone": "={{ $json.body.from }}",
+            "Mensagem": "={{ $json.body.text }}",
+            "Primeira_Msg": "={{ $json.body.isFirstMessage ? 'SIM' : 'NÃO' }}",
+            "Tipo_Chat": "={{ $json.body.chatType }}",
+            "Status": "Lead Novo - Aguardando Contato"
+          }
+        },
+        "options": {}
+      },
+      "id": "bdf37e15-01fe-4a4d-ac3f-d4d23d4e7538",
+      "name": "Salvar Lead no Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -5328,
+        880
+      ],
+      "disabled": true,
+      "notes": "⚠️ Configure seu Google Sheets ID e remova 'disabled: true'"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Entendi! Sem problemas! 😊\\n\\nNosso time de analistas financeiros irá identificar qual cartão você possui através do seu holerite.\\n\\n📄 Por favor, envie seu *holerite mais recente* (pode ser foto ou PDF).\\n\\n_Aguardo o documento!_\"\n}",
+        "options": {}
+      },
+      "id": "8ef69d08-cae8-4a66-bb66-58a8e701d1e5",
+      "name": "Compra Dívida - Não Sabe Cartão",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4160,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Perfeito! 👏\\n\\nPara prosseguir com a análise da compra da sua dívida de cartão, preciso que você envie:\\n\\n📄 *Holerite mais recente* (foto ou PDF)\\n💳 *Fatura do cartão* (se possível)\\n\\n_Envie os documentos quando estiver pronto!_\"\n}",
+        "options": {}
+      },
+      "id": "c7262c51-698c-4ee5-9714-e258de7a5db3",
+      "name": "Compra Dívida - Tem Cartão",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4160,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"✅ *Documento recebido com sucesso!*\\n\\nMuito obrigada pela colaboração! 💜\\n\\n🕐 Seu atendimento está sendo encaminhado para nosso time de analistas financeiros especializados.\\n\\n⏰ *Em horário comercial* (Segunda a Sexta: 9h às 18h | Sábado: 9h às 14h), um de nossos especialistas entrará em contato com você para:\\n\\n✨ Analisar sua documentação\\n✨ Apresentar as melhores condições\\n✨ Tirar todas as suas dúvidas\\n✨ Finalizar sua proposta\\n\\n📞 *Tem mais alguma dúvida ou informação adicional que gostaria de compartilhar?*\\n\\n_Estou aqui para te ajudar!_\"\n}",
+        "options": {}
+      },
+      "id": "7d0bed24-7460-4f6a-8306-a7b850567c37",
+      "name": "Confirmação - Doc Recebido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3920,
+        656
+      ],
+      "notes": "⚠️ Esta mensagem deve ser enviada quando detectar envio de arquivo (PDF/imagem)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Perfeito! 😊\\n\\nFoi um prazer atendê-lo(a)! Sua solicitação está registrada e em breve você será contatado(a) por nossos especialistas.\\n\\n💜 *Starbank* - Crédito consignado com as melhores condições para servidores públicos!\\n\\n🌐 www.starbank.com.br\\n📲 Instagram: @starbank.oficial\\n\\n_Tenha um excelente dia/noite!_ ✨\"\n}",
+        "options": {}
+      },
+      "id": "dea780da-0d0b-4bc1-b623-2c2aa3de9329",
+      "name": "Finalização - Agradecimento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3920,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"🔄 *Vamos recomeçar!*\\n\\nOlá! Sou a *Stella* da Starbank. 😊\\n\\n_Me informe seu *nome completo* para começarmos:_\"\n}",
+        "options": {}
+      },
+      "id": "a7db64a9-cc97-41ae-a8f3-6ab24627b529",
+      "name": "Voltar - Recomeçar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4560,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "tem-media",
+              "leftValue": "={{ $json.body.message.message.documentMessage.url }}",
+              "rightValue": true,
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "e05ade22-6ec0-4bb4-a795-f48dacbbb63b",
+      "name": "Tem Arquivo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -5024,
+        1216
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - Recebe Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Tem Texto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem Texto?": {
+      "main": [
+        [
+          {
+            "node": "Salvar Lead no Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "É Primeira Mensagem?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem Arquivo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É Primeira Mensagem?": {
+      "main": [
+        [
+          {
+            "node": "Saudação - Solicitar Nome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem Arquivo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saudação - Solicitar Nome": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificar Resposta": {
+      "main": [
+        [
+          {
+            "node": "Resposta - Ajuda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Voltar - Recomeçar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Etapa 4 - Menu Produtos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compra Dívida - Tem Cartão",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compra Dívida - Não Sabe Cartão",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Etapa 3 - Perguntar Vínculo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Não é Servidor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Etapa 2 - Perguntar Servidor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Produto - Compra Dívida (1)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Produto - Novo Empréstimo (1)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Produto - Cartão Benefício",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Produto - Cartão Consignado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resposta Não Identificada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resposta - Ajuda": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Etapa 2 - Perguntar Servidor": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Etapa 3 - Perguntar Vínculo": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Não é Servidor": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Etapa 4 - Menu Produtos": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Produto - Compra Dívida (1)": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Produto - Novo Empréstimo (1)": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Produto - Cartão Benefício": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Produto - Cartão Consignado": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resposta Não Identificada": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compra Dívida - Não Sabe Cartão": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compra Dívida - Tem Cartão": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmação - Doc Recebido": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalização - Agradecimento": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voltar - Recomeçar": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem Arquivo?": {
+      "main": [
+        [
+          {
+            "node": "Confirmação - Doc Recebido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classificar Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d63db866cc8083b453fb5d0b44e2842d2240d729ec513d1062e095c633724e74"
+  }
+}
