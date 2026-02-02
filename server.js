@@ -10,7 +10,7 @@ let qrCodeData = null;
 let isConnected = false;
 
 // Webhook URL do N8N
-let webhookUrl = 'http://localhost:5678/webhook/whatsapp-starbank';
+let webhookUrl = 'http://localhost:5678/webhook/whatsapp-starbank3';
 
 // ==========================================
 // CONTROLE DE SESSÕES (evita mensagens repetidas)
