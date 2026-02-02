@@ -7,13 +7,13 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "40e99656-4154-4910-b0fc-8bdbc202ac5b",
+      "id": "efc295be-2858-4f92-a169-c5f60a61db02",
       "name": "Webhook - Recebe Mensagem",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        -5584,
-        592
+        -8992,
+        624
       ],
       "webhookId": "whatsapp-starbank"
     },
@@ -41,13 +41,13 @@
         },
         "options": {}
       },
-      "id": "cf40ed33-9217-401f-9782-ab7c17cd603e",
+      "id": "6a8d63c3-9e51-4d67-be52-656b16510258",
       "name": "Tem Texto?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        -5376,
-        592
+        -8784,
+        624
       ]
     },
     {
@@ -61,8 +61,51 @@
           },
           "conditions": [
             {
-              "id": "primeira-msg",
+              "id": "lead-novo-completo",
               "leftValue": "={{ $json.body.isFirstMessage }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            },
+            {
+              "id": "nova-conversa",
+              "leftValue": "={{ $json.body.isNewConversation }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "a1f60c3c-993c-4b48-9618-28834d912324",
+      "name": "É Lead Novo? (Primeira vez)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -8560,
+        592
+      ],
+      "notes": "✅ Verifica se é um contato totalmente novo\n(nunca falou conosco antes)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "bot-ja-atendeu",
+              "leftValue": "={{ $json.body.sessionInfo.firstMessageSent }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -74,14 +117,15 @@
         },
         "options": {}
       },
-      "id": "8174df83-8d8d-4136-8438-36193db1a63d",
-      "name": "É Primeira Mensagem?",
+      "id": "d77fb6c6-6e7f-4783-b2a8-ff9cfb35aae1",
+      "name": "Bot já está atendendo?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        -5152,
-        592
-      ]
+        -8560,
+        816
+      ],
+      "notes": "✅ Verifica se o bot já enviou a primeira mensagem\npara este contato (sessão ativa)"
     },
     {
       "parameters": {
@@ -92,13 +136,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Olá! 💜\\n\\nMeu nome é *Stella* e sou assistente da *Starbank*, especializada em crédito consignado para servidores públicos.\\n\\nEstou aqui para te ajudar neste primeiro atendimento! ✨\\n\\n_Para começarmos, por favor, me informe seu *nome completo*:_\"\n}",
         "options": {}
       },
-      "id": "550d3549-7f0e-4fd7-abb1-eac44fcffa2d",
+      "id": "56c3ef1a-b7d7-4d87-8a62-0153118381c0",
       "name": "Saudação - Solicitar Nome",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4864,
-        496
+        -8272,
+        528
       ]
     },
     {
@@ -597,12 +641,12 @@
           "fallbackOutput": "extra"
         }
       },
-      "id": "70c7c77e-1b34-4314-b985-9bcab1394887",
+      "id": "96b44002-7314-4702-89b8-6c1a7f332e2f",
       "name": "Classificar Resposta",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3,
       "position": [
-        -4864,
+        -8304,
         720
       ]
     },
@@ -615,13 +659,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Olá! Sou a *Stella*, assistente virtual dos analistas financeiros da *Starbank*. 💜\\n\\n🤖 Estou realizando este atendimento inicial por estarmos fora do horário comercial no momento.\\n\\n✨ Minha função é coletar suas informações para que um de nossos analistas especializados possa te atender com excelência assim que possível!\\n\\n📋 *Como funciona:*\\nVou fazer algumas perguntas rápidas sobre você e o produto de interesse. Com essas informações, nosso time conseguirá preparar a melhor proposta para seu caso!\\n\\n⏰ *Horário comercial:*\\nSegunda a Sexta: 9h às 18h\\nSábado: 9h às 14h\\n\\n_Digite qualquer coisa para continuarmos ou aguarde que logo um analista entrará em contato!_\"\n}",
         "options": {}
       },
-      "id": "8bacff7a-a531-4c8a-b8c5-b375a18176cf",
+      "id": "8dd2e2d3-e259-4fcf-a55b-8ba59434e804",
       "name": "Resposta - Ajuda",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4640,
-        400
+        -8048,
+        560
       ]
     },
     {
@@ -630,16 +674,16 @@
         "url": "http://localhost:8080/send",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Prazer em conhecê-lo(a)! 😊\\n\\n_Agora preciso saber:_\\n\\n📌 Você é *servidor(a) público(a)*?\\n\\nPor favor, responda *SIM* ou *NÃO*.\"\n}",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Prazer em conhecê-lo(a) {{ $json.body.text }}! 😊\\n\\n_Agora preciso saber:_\\n\\n📌 Você é *servidor(a) público(a)*?\\n\\nPor favor, responda *SIM* ou *NÃO*.\"\n}",
         "options": {}
       },
-      "id": "f2614bf2-8acd-4872-92c1-c7177ffc7ef6",
+      "id": "380657df-9c79-4a9d-b0a0-53a12eb2b47d",
       "name": "Etapa 2 - Perguntar Servidor",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4640,
-        528
+        -8048,
+        688
       ]
     },
     {
@@ -648,16 +692,16 @@
         "url": "http://localhost:8080/send",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Perfeito! ✅\\n\\n_Agora me informe:_\\n\\n🏛️ A qual *Prefeitura/Estado* você está vinculado(a)?\\n\\n_Exemplo: Prefeitura de São Paulo ou Estado de Minas Gerais_\"\n}",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Perfeito! ✅\\n\\n_Agora me informe:_\\n\\n🏛️ A qual *Prefeitura/Estado* você está vinculado(a)?\\n\\n_Escreva como: Prefeitura de São Paulo ou Estado de Minas Gerais_\"\n}",
         "options": {}
       },
-      "id": "645cf71a-a44a-46b3-9da9-27d4755a0c94",
+      "id": "aebe40ee-0920-48f3-9dfc-cd78f091730f",
       "name": "Etapa 3 - Perguntar Vínculo",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4640,
-        656
+        -8048,
+        816
       ]
     },
     {
@@ -669,13 +713,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Entendo! 😊\\n\\nInfelizmente, a *Starbank* trabalha exclusivamente com *crédito consignado para servidores públicos*.\\n\\n💡 *Nossos produtos são:*\\n• Empréstimos com desconto em folha\\n• Cartões consignados\\n• Condições especiais para funcionalismo público\\n\\n_Caso conheça algum servidor público que possa se interessar, ficaremos felizes em atendê-lo!_\\n\\n📞 *Contato:*\\n🌐 www.starbank.com.br\\n📲 Instagram: @starbank.oficial\\n\\nObrigada pelo contato! 💜\"\n}",
         "options": {}
       },
-      "id": "b0018241-d37a-412e-b6ab-6ff803e7c289",
+      "id": "4a59e0ad-d974-4937-bc0f-7072c66e0067",
       "name": "Não é Servidor",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4640,
-        784
+        -8048,
+        944
       ]
     },
     {
@@ -687,13 +731,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Ótimo! Você está no lugar certo! 🎯\\n\\n_Por favor, escolha o produto de seu interesse:_\\n\\n*1️⃣ Compra de Dívida*\\n_Quitação de cartões de crédito_\\n\\n*2️⃣ Novo Empréstimo*\\n_Crédito consignado em folha_\\n\\n*3️⃣ Cartão Benefício*\\n_Cartão com desconto automático_\\n\\n*4️⃣ Cartão Consignado*\\n_Limite pré-aprovado_\\n\\n📱 _Digite o *número* da opção desejada (1, 2, 3 ou 4)_\"\n}",
         "options": {}
       },
-      "id": "9e9d9779-db97-4303-a5fa-f0a5e153ddeb",
+      "id": "e17c04b9-4400-4fbc-9375-f2bf034c13db",
       "name": "Etapa 4 - Menu Produtos",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4640,
-        912
+        -8048,
+        1072
       ]
     },
     {
@@ -705,13 +749,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"📋 *Compra de Dívida - Esclarecimento importante:*\\n\\nA Starbank realiza *compra apenas de dívidas de cartões de crédito*.\\n\\n💳 Você recebe *faturas de cartão de crédito* descontadas em folha atualmente?\\n\\n_Por favor, responda *TENHO* ou *NÃO TENHO*_\"\n}",
         "options": {}
       },
-      "id": "5733a21f-79ec-4dd1-9531-2ece1f594a7b",
+      "id": "c086d226-f425-4fbf-b2fc-3ecfb3ce04c0",
       "name": "Produto - Compra Dívida (1)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4400,
-        528
+        -7808,
+        560
       ]
     },
     {
@@ -723,13 +767,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Excelente escolha! 🎉\\n\\nO *Empréstimo Consignado* é uma das melhores opções do mercado, com taxas reduzidas e desconto automático em folha de pagamento!\\n\\n💰 *Vantagens:*\\n✅ Taxas de juros reduzidas\\n✅ Desconto direto na folha\\n✅ Sem consulta ao SPC/Serasa\\n✅ Aprovação rápida\\n\\n📄 Para análise da sua margem consignável e preparação da melhor proposta, *envie seu holerite mais recente* (pode ser foto ou PDF).\\n\\nNosso analista financeiro irá calcular tudo em horário comercial!\\n\\n_Aguardo o documento!_\"\n}",
         "options": {}
       },
-      "id": "fcb275b2-a104-48cb-8f78-fed8a771982e",
+      "id": "0222d9b9-c189-468a-929a-b56f31d982db",
       "name": "Produto - Novo Empréstimo (1)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4400,
-        656
+        -7808,
+        688
       ]
     },
     {
@@ -741,13 +785,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Ótima escolha! O *Cartão Benefício* oferece praticidade e segurança! 💳✨\\n\\n💡 *Benefícios:*\\n✅ Desconto automático em folha\\n✅ Sem anuidade\\n✅ Aceito em todo Brasil\\n✅ Bandeira reconhecida nacionalmente\\n\\n📄 Para análise e aprovação, preciso que você envie seu *holerite mais recente* (pode ser foto ou PDF).\\n\\n_Aguardo o envio do documento!_\"\n}",
         "options": {}
       },
-      "id": "c5469625-f1e0-45ec-91d9-1015900c1ad7",
+      "id": "d8028065-19f3-4da5-a2bd-5a9a17ac5434",
       "name": "Produto - Cartão Benefício",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4400,
-        784
+        -7808,
+        816
       ]
     },
     {
@@ -759,13 +803,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Perfeito! O *Cartão Consignado* é uma excelente opção! 💳🌟\\n\\n💡 *Vantagens:*\\n✅ Limite pré-aprovado\\n✅ Parcela fixa em folha\\n✅ Taxas especiais para servidores\\n✅ Crédito rotativo facilitado\\n\\n📄 Para darmos continuidade, preciso que envie seu *holerite mais recente* (pode ser foto ou PDF).\\n\\n_Aguardo o documento!_\"\n}",
         "options": {}
       },
-      "id": "9f00d916-9395-430b-998c-370badeac39a",
+      "id": "646a1b1c-1c5f-4097-a630-adb3aaa7f502",
       "name": "Produto - Cartão Consignado",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4400,
-        912
+        -7808,
+        944
       ]
     },
     {
@@ -777,13 +821,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Desculpe, não consegui identificar sua resposta. 😅\\n\\nPor favor, seja mais específico ou digite *AJUDA* para entender melhor como funciona nosso atendimento.\\n\\n_Estou aqui para te ajudar!_ 💜\"\n}",
         "options": {}
       },
-      "id": "1b84a052-9704-4582-ae46-a49c11d9a9ff",
+      "id": "897eb588-0482-41ea-a936-9ca1d92ed974",
       "name": "Resposta Não Identificada",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4400,
-        1040
+        -7808,
+        1072
       ]
     },
     {
@@ -792,13 +836,13 @@
         "responseBody": "={ \"status\": \"success\", \"processed\": true }",
         "options": {}
       },
-      "id": "609baaa4-c695-4bf0-9b4a-105289a9950b",
+      "id": "724b65c3-931b-494a-b1e3-87f2d12ca20a",
       "name": "Responder Webhook",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        -4160,
-        752
+        -7568,
+        800
       ]
     },
     {
@@ -830,13 +874,13 @@
         },
         "options": {}
       },
-      "id": "bdf37e15-01fe-4a4d-ac3f-d4d23d4e7538",
+      "id": "34d52755-0b51-4d13-a984-49eb7089caa5",
       "name": "Salvar Lead no Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.4,
       "position": [
-        -5328,
-        880
+        -8848,
+        944
       ],
       "disabled": true,
       "notes": "⚠️ Configure seu Google Sheets ID e remova 'disabled: true'"
@@ -850,13 +894,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Entendi! Sem problemas! 😊\\n\\nNosso time de analistas financeiros irá identificar qual cartão você possui através do seu holerite.\\n\\n📄 Por favor, envie seu *holerite mais recente* (pode ser foto ou PDF).\\n\\n_Aguardo o documento!_\"\n}",
         "options": {}
       },
-      "id": "8ef69d08-cae8-4a66-bb66-58a8e701d1e5",
+      "id": "24dd6457-da47-46f8-b174-4b8e56d367f7",
       "name": "Compra Dívida - Não Sabe Cartão",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4160,
-        528
+        -7568,
+        560
       ]
     },
     {
@@ -868,13 +912,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Perfeito! 👏\\n\\nPara prosseguir com a análise da compra da sua dívida de cartão, preciso que você envie:\\n\\n📄 *Holerite mais recente* (foto ou PDF)\\n💳 *Fatura do cartão* (se possível)\\n\\n_Envie os documentos quando estiver pronto!_\"\n}",
         "options": {}
       },
-      "id": "c7262c51-698c-4ee5-9714-e258de7a5db3",
+      "id": "819c73b0-131e-4e8d-8ba7-467f58d45b5f",
       "name": "Compra Dívida - Tem Cartão",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4160,
-        400
+        -7568,
+        432
       ]
     },
     {
@@ -883,16 +927,16 @@
         "url": "http://localhost:8080/send",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"✅ *Documento recebido com sucesso!*\\n\\nMuito obrigada pela colaboração! 💜\\n\\n🕐 Seu atendimento está sendo encaminhado para nosso time de analistas financeiros especializados.\\n\\n⏰ *Em horário comercial* (Segunda a Sexta: 9h às 18h | Sábado: 9h às 14h), um de nossos especialistas entrará em contato com você para:\\n\\n✨ Analisar sua documentação\\n✨ Apresentar as melhores condições\\n✨ Tirar todas as suas dúvidas\\n✨ Finalizar sua proposta\\n\\n📞 *Tem mais alguma dúvida ou informação adicional que gostaria de compartilhar?*\\n\\n_Estou aqui para te ajudar!_\"\n}",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"✅ *Documento recebido com sucesso!*\\n\\nMuito obrigada pela colaboração! 💜\\n\\n🕐 Seu atendimento está sendo encaminhado para nosso time de analistas financeiros especializados.\\n\\n⏰ *Em horário comercial* (Segunda a Sexta: 9h às 18h), um de nossos especialistas entrará em contato com você para:\\n\\n✨ Analisar sua documentação\\n✨ Apresentar as melhores condições\\n✨ Tirar todas as suas dúvidas\\n✨ Finalizar sua proposta\\n\\n📞 *Tem mais alguma dúvida ou informação adicional que gostaria de compartilhar?*\\n\\n_Estou aqui para te ajudar!_\"\n}",
         "options": {}
       },
-      "id": "7d0bed24-7460-4f6a-8306-a7b850567c37",
+      "id": "36144c9b-d72a-4446-8826-c9e20de3edb6",
       "name": "Confirmação - Doc Recebido",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -3920,
-        656
+        -7328,
+        688
       ],
       "notes": "⚠️ Esta mensagem deve ser enviada quando detectar envio de arquivo (PDF/imagem)"
     },
@@ -905,13 +949,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Perfeito! 😊\\n\\nFoi um prazer atendê-lo(a)! Sua solicitação está registrada e em breve você será contatado(a) por nossos especialistas.\\n\\n💜 *Starbank* - Crédito consignado com as melhores condições para servidores públicos!\\n\\n🌐 www.starbank.com.br\\n📲 Instagram: @starbank.oficial\\n\\n_Tenha um excelente dia/noite!_ ✨\"\n}",
         "options": {}
       },
-      "id": "dea780da-0d0b-4bc1-b623-2c2aa3de9329",
+      "id": "06bb1566-9570-4b5d-88eb-1d24b1288fd0",
       "name": "Finalização - Agradecimento",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -3920,
-        784
+        -7328,
+        816
       ]
     },
     {
@@ -923,13 +967,13 @@
         "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"🔄 *Vamos recomeçar!*\\n\\nOlá! Sou a *Stella* da Starbank. 😊\\n\\n_Me informe seu *nome completo* para começarmos:_\"\n}",
         "options": {}
       },
-      "id": "a7db64a9-cc97-41ae-a8f3-6ab24627b529",
+      "id": "2344adb3-fd8c-46f8-9793-2313eb3012da",
       "name": "Voltar - Recomeçar",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4560,
-        1200
+        -7968,
+        1232
       ]
     },
     {
@@ -944,10 +988,20 @@
           "conditions": [
             {
               "id": "tem-media",
-              "leftValue": "={{ $json.body.message.message.documentMessage.url }}",
+              "leftValue": "={{ $json.body.message.message.imageMessage }}",
               "rightValue": true,
               "operator": {
-                "type": "string",
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "tem-documento",
+              "leftValue": "={{ $json.body.message.message.documentMessage }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
                 "operation": "notEmpty",
                 "singleValue": true
               }
@@ -957,14 +1011,26 @@
         },
         "options": {}
       },
-      "id": "e05ade22-6ec0-4bb4-a795-f48dacbbb63b",
+      "id": "4252f248-4dc9-49df-b08b-7558fe1d46f1",
       "name": "Tem Arquivo?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        -5024,
-        1216
+        -8512,
+        1040
       ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -8304,
+        1232
+      ],
+      "id": "8322a973-cae4-4328-a149-835617f2e753",
+      "name": "Ignorar (Contato Antigo)",
+      "notes": "🚫 Contato antigo mandando mensagem nova.\nNÃO deve ser atendido pelo bot."
     }
   ],
   "connections": {
@@ -988,7 +1054,7 @@
             "index": 0
           },
           {
-            "node": "É Primeira Mensagem?",
+            "node": "É Lead Novo? (Primeira vez)",
             "type": "main",
             "index": 0
           }
@@ -1002,7 +1068,7 @@
         ]
       ]
     },
-    "É Primeira Mensagem?": {
+    "É Lead Novo? (Primeira vez)": {
       "main": [
         [
           {
@@ -1013,7 +1079,25 @@
         ],
         [
           {
+            "node": "Bot já está atendendo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot já está atendendo?": {
+      "main": [
+        [
+          {
             "node": "Tem Arquivo?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignorar (Contato Antigo)",
             "type": "main",
             "index": 0
           }
