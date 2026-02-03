@@ -133,7 +133,7 @@
         "url": "http://localhost:8080/send",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Olá! 💜\\n\\nMeu nome é *Stella* e sou assistente da *Starbank*, especializada em crédito consignado para servidores públicos.\\n\\nEstou aqui para te ajudar neste primeiro atendimento! ✨\\n\\n_Para começarmos, por favor, me informe seu *nome completo*:_\"\n}",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Tem Texto?').item.json.body.message.key.remoteJidAlt }}\",\n  \"message\": \"Olá! 💜\\n\\nSou um assistente virtual da *Starbank*, especializada em crédito consignado para servidores públicos.\\n\\nEstou aqui para te ajudar neste primeiro atendimento! Se você já está em atendimento com a gente, pode ignorar essa mensagem! 😉\\n\\n_Para começarmos, por favor, me informe seu *nome completo*:_\"\n}",
         "options": {}
       },
       "id": "56c3ef1a-b7d7-4d87-8a62-0153118381c0",
